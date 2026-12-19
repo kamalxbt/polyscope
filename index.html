@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolyScope · Trader explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:#132539;font:15px system-ui,sans-serif}main,header{width:min(1080px,93%);margin:auto}header,section,form,nav{display:flex;align-items:center;gap:12px}header{height:78px;font-size:22px;letter-spacing:-1px;font-weight:750}small,aside{font-size:13px;letter-spacing:0;font-weight:450;color:#617184}aside{margin-left:auto}article{background:#0b2731;border-radius:20px;color:white;padding:42px;position:relative;overflow:hidden}article svg{position:absolute;right:0;bottom:0;width:48%;height:100%}h1{font-size:clamp(29px,4vw,44px);letter-spacing:-1.7px;margin:9px 0 24px}label{font-weight:bold;color:#71e5c0;font-size:11px;letter-spacing:2px}form{position:relative;background:white;padding:6px 6px 6px 17px;border-radius:12px;max-width:605px;color:#627387}input,button{font:inherit;border:none;background:none;color:inherit}input{flex:1;min-width:0;outline:none;font-size:16px}form:focus-within{box-shadow:0 0 0 3px #23aa94}button,a{cursor:pointer;font-weight:600;text-decoration:none;color:inherit}button:hover,a:hover{color:#098370}form button{background:#64e3bc;color:#092a29;padding:13px 21px;border-radius:8px}section{margin:29px 0 17px;flex-wrap:wrap}h2{margin:0;letter-spacing:-.7px;font-size:23px;overflow-wrap:anywhere}div{overflow:auto;background:white;border:1px solid #dfe5eb;border-radius:15px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:17px;text-align:right;border-bottom:1px solid #edf0f3;white-space:nowrap}th{background:#fafbfc;color:#617184;font-size:12px}td:first-child,th:first-child{text-align:left;padding-left:23px;white-space:normal;min-width:220px;overflow-wrap:anywhere}td button{overflow-wrap:anywhere;max-width:240px;text-align:left;padding:0}td small,section small{display:block;margin-top:4px;overflow-wrap:anywhere}i{display:inline-grid;place-items:center;font-style:normal;margin-right:13px;width:36px;height:36px;border-radius:50%;font-weight:bold}nav{margin-bottom:14px;flex-wrap:wrap;gap:4px}nav button,#more{padding:9px 12px;border-radius:8px;font-size:14px}nav .on,#more{background:#d6f6ec;color:#086c59}p{color:#596a7a;font-size:14px}footer{margin:22px 0 50px;text-align:center}#more{margin:16px auto 0;display:block}#more[hidden]{display:none}strong{color:#078465}.loss{color:#c34253}tr:last-child td{border:0}section aside{display:flex;gap:12px} @media(max-width:650px){article{padding:24px 14px}form{padding-left:10px;gap:4px}form button{padding:12px}input{font-size:14px}article svg{opacity:.2}td,th,td:first-child,th:first-child{padding:13px}body{font-size:14px}section aside{margin:0}header aside{font-size:11px}td:first-child{min-width:170px}}
+</style>
+<header><svg width="33" height="33" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0b303a"/><path stroke="#65e4bb" stroke-width="4" d="M8 23V15M16 23V6M24 23V11"/></svg>PolyScope<aside>Polymarket explorer</aside></header>
+<main>
+<article>
+<svg viewBox="0 0 500 240" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#79ddce" opacity=".18"/></pattern><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#32e8b5" stop-opacity=".35"/><stop offset="1" stop-color="#32e8b5" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#grid)"/><path d="M0 204L67 175 98 184 157 121 182 138 222 99 253 128 288 119 317 145 369 68 392 86 444 39 472 56 510 11V245H0" fill="url(#fade)" stroke="#52dcb4" stroke-width="3"/><circle cx="444" cy="39" r="10" fill="#6efed3" stroke="#307c72" stroke-width="5"/></svg>
+<label for="query">TRADER LOOKUP</label>
+<h1>Explore a trader’s portfolio</h1>
+<form><input id="query" placeholder="Username or 0x address" required autocomplete="off"><button>Search →</button></form>
+</article>
+<section></section><nav></nav><p role="status"></p><div hidden><table></table></div><button id="more" hidden>Load more</button>
+<footer><small>Public data from Polymarket · USD · Read-only</small></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), q=$('input'), table=$('table'), more=$('#more'), msg=$('p')
+const address=s=>/^0x[a-f0-9]{40}$/i.test(s), short=s=>s.slice(0,6)+'…'+s.slice(-4)
+const money=n=>n==null?'—':Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'})
+const pnl=n=>'<strong class="'+(n<0?'loss':'')+'">'+(n>0?'+':'')+money(n)+'</strong>'
+const price=n=>n==null?'—':+(n*100).toFixed(2)+'¢'
+const date=n=>n?new Date(n*1000).toLocaleString():'—'
+function esc(s){const el=document.createElement('span');el.textContent=s??'';return el.innerHTML}
+let version=0
+async function get(path,params,gamma=false){
+ const r=await fetch('https://'+(gamma?'gamma-api':'data-api')+'.polymarket.com/'+(gamma?'':'v2/')+path+'?'+new URLSearchParams(params),{signal:AbortSignal.timeout(18000)})
+ if(!r.ok)throw Error(r.status===429?'Rate limited. Try again shortly.':'Polymarket returned '+r.status+'. Please retry.')
+ return r.json()
+}
+function button(parent,name,fn){const b=document.createElement('button');b.textContent=name;b.onclick=fn;parent.append(b);return b}
+function reset(title,cols){
+ $('section').innerHTML='<h2>'+esc(title)+'</h2><aside></aside>'
+ $('nav').replaceChildren();more.hidden=$('div').hidden=true;more.disabled=false
+ table.innerHTML='<thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody></tbody>'
+ msg.textContent='Loading…';return ++version
+}
+function row(cells){const tr=$('tbody').insertRow();for(const html of cells)tr.insertCell().innerHTML=html;return tr.cells[0]}
+function finish(empty){$('div').hidden=!$('tbody').rows.length;msg.textContent=$('div').hidden?empty:''}
+function fail(id,e){if(id===version)msg.textContent='Could not load data. '+e.message}
+async function search(input){
+ const name=input.trim().replace(/^@/,'')
+ if(address(name))return profile(name,'')
+ const leaders=!input, id=reset(leaders?'Top traders':'Matching profiles',leaders?['Trader','Volume','Profit / loss']:['Trader','Profile address'])
+ if(leaders)$('section aside').textContent='Past month · Ranked by profit'
+ else button($('section aside'),'Top traders',home)
+ if(!leaders&&(!name||/^0x[a-f0-9]+$/i.test(name))){msg.textContent='Enter a username or a full 42-character profile address.';return}
+ try{
+ const list=leaders?(await get('leaderboard',{time_period:'MONTH',limit:10})).data:(await get('public-search',{q:name,search_profiles:true,limit_per_type:20},true)).profiles
+ if(id!==version)return
+ for(const x of list||[]){
+ const wallet=x.proxyWallet||x.user_id;if(!address(wallet))continue
+ const label=x.user_name||x.name||x.pseudonym||short(wallet)
+ const cell=row(['<i style="background:hsl('+parseInt(wallet.slice(2,6),16)%360+' 68% 89%)">'+esc(label[0].toUpperCase())+'</i>',...leaders?[money(x.volume),pnl(x.pnl)]:[short(wallet)]])
+ button(cell,label,()=>profile(wallet,label))
+ }
+ finish(leaders?'Leaderboard unavailable. You can still search.':'No matching profiles. Try a Polymarket profile address.')
+ }catch(e){fail(id,e)}
+}
+function home(){q.value='';search('')}
+function profile(wallet,name,tab=0){
+ const activity=tab===2,closed=tab===1
+ const id=reset(name||short(wallet),activity?['Market','Action','Shares','Price','Amount','Local time']:['Market',closed?'Total shares':'Shares','Avg. entry',closed?'Last update':'Price',closed?'Realized P&L':'Value',...closed?[]:['Total P&L']])
+ $('h2').insertAdjacentHTML('beforeend','<small>'+wallet+'</small>')
+ $('section aside').innerHTML='<a target="_blank" rel="noopener" href="https://polymarket.com/profile/'+wallet+'">Polymarket ↗</a>'
+ button($('section aside'),'Top traders',home)
+ ;['Open positions','Closed','Activity'].forEach((t,i)=>button($('nav'),t,()=>profile(wallet,name,i)).className=i===tab?'on':'')
+ async function load(cursor){
+ more.disabled=true;msg.textContent='Loading…'
+ try{
+ const result=await get(activity?'activity':'positions',{user:wallet,limit:25,...activity?{}:{status:closed?'CLOSED':'OPEN'},...cursor?{cursor}:{}})
+ if(id!==version)return
+ for(const x of result.data||[]){
+ if(!name&&x.name){name=x.name;$('h2').firstChild.textContent=name}
+ const title=esc(x.title||x.type||'Position')
+ const market=(x.event_slug?'<a target="_blank" rel="noopener" href="https://polymarket.com/event/'+encodeURIComponent(x.event_slug)+'">'+title+'</a>':title)+'<small>'+esc(x.outcome)+(x.redeemable?' · Redeemable':'')+'</small>'
+ row([market,...activity?[esc(x.side||x.type),x.size??'—',x.type==='TRADE'?price(x.price):'—',money(x.usdc_size),date(x.timestamp)]:closed?[x.total_size,price(x.avg_price),date(x.last_event_at),pnl(x.realized_pnl)]:[x.current_size,price(x.avg_price),price(x.current_price),money(x.current_value),pnl(x.total_pnl)]])
+ }
+ finish('No records found for this address in this tab.')
+ const next=result.pagination?.next_cursor
+ more.hidden=!result.pagination?.has_more||!next||next===cursor;more.onclick=()=>load(next)
+ }catch(e){fail(id,e)}finally{if(id===version)more.disabled=false}
+ }
+ load()
+}
+$('form').onsubmit=e=>{e.preventDefault();search(q.value)}
+home()
+</script></html>
