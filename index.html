@@ -3,8 +3,17 @@
 <title>PolyScope · Trader explorer</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:#132539;font:15px system-ui,sans-serif}main,header{width:min(1080px,93%);margin:auto}header,section,form,nav{display:flex;align-items:center;gap:12px}header{height:78px;font-size:22px;letter-spacing:-1px;font-weight:750}small,aside{font-size:13px;letter-spacing:0;font-weight:450;color:#617184}aside{margin-left:auto}article{background:#0b2731;border-radius:20px;color:white;padding:42px;position:relative;overflow:hidden}article svg{position:absolute;right:0;bottom:0;width:48%;height:100%}h1{font-size:clamp(29px,4vw,44px);letter-spacing:-1.7px;margin:9px 0 24px}label{font-weight:bold;color:#71e5c0;font-size:11px;letter-spacing:2px}form{position:relative;background:white;padding:6px 6px 6px 17px;border-radius:12px;max-width:605px;color:#627387}input,button{font:inherit;border:none;background:none;color:inherit}input{flex:1;min-width:0;outline:none;font-size:16px}form:focus-within{box-shadow:0 0 0 3px #23aa94}button,a{cursor:pointer;font-weight:600;text-decoration:none;color:inherit}button:hover,a:hover{color:#098370}form button{background:#64e3bc;color:#092a29;padding:13px 21px;border-radius:8px}section{margin:29px 0 17px;flex-wrap:wrap}h2{margin:0;letter-spacing:-.7px;font-size:23px;overflow-wrap:anywhere}div{overflow:auto;background:white;border:1px solid #dfe5eb;border-radius:15px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:17px;text-align:right;border-bottom:1px solid #edf0f3;white-space:nowrap}th{background:#fafbfc;color:#617184;font-size:12px}td:first-child,th:first-child{text-align:left;padding-left:23px;white-space:normal;min-width:220px;overflow-wrap:anywhere}td button{overflow-wrap:anywhere;max-width:240px;text-align:left;padding:0}td small,section small{display:block;margin-top:4px;overflow-wrap:anywhere}i{display:inline-grid;place-items:center;font-style:normal;margin-right:13px;width:36px;height:36px;border-radius:50%;font-weight:bold}nav{margin-bottom:14px;flex-wrap:wrap;gap:4px}nav button,#more{padding:9px 12px;border-radius:8px;font-size:14px}nav .on,#more{background:#d6f6ec;color:#086c59}p{color:#596a7a;font-size:14px}footer{margin:22px 0 50px;text-align:center}#more{margin:16px auto 0;display:block}#more[hidden]{display:none}strong{color:#078465}.loss{color:#c34253}tr:last-child td{border:0}section aside{display:flex;gap:12px} @media(max-width:650px){article{padding:24px 14px}form{padding-left:10px;gap:4px}form button{padding:12px}input{font-size:14px}article svg{opacity:.2}td,th,td:first-child,th:first-child{padding:13px}body{font-size:14px}section aside{margin:0}header aside{font-size:11px}td:first-child{min-width:170px}}
+
+summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+summary span,figure{padding:18px;background:white;border:1px solid #dfe5eb;border-radius:14px}
+summary b,output{display:block;margin:6px 0;font-size:21px;overflow-wrap:anywhere}
+figure{margin:12px 0 20px}canvas{width:100%;height:202px}#ranges{float:right}
+#ranges button,select,#panel>button{font:inherit;border:0;padding:6px 10px;border-radius:7px;font-size:14px}
+#ranges .on,#panel>button{background:#d6f6ec;color:#086c59}
+#panel>button{margin:0 6px 12px 0}body:has(figure) article{padding:16px 22px}body:has(figure) article :is(label,h1){display:none}
+@media(max-width:720px){summary{grid-template-columns:repeat(2,minmax(0,1fr))}summary span,figure{padding:11px}summary b,output{font-size:17px}#ranges button{padding:4px 6px}output{clear:both;padding-top:8px}}
 </style>
-<header><svg width="33" height="33" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0b303a"/><path stroke="#65e4bb" stroke-width="4" d="M8 23V15M16 23V6M24 23V11"/></svg>PolyScope<aside>Polymarket explorer</aside></header>
+<header><a href="./" style="display:flex;align-items:center;gap:10px;font-weight:800"><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#082e37"/><circle cx="21" cy="20" r="12" stroke="#66edc2" fill="none" stroke-width="3"/><path d="M30 29l7 7M13 24l6-6 4 4 6-7" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/></svg>PolyScope</a><aside>Polymarket explorer</aside></header>
 <main>
 <article>
 <svg viewBox="0 0 500 240" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#79ddce" opacity=".18"/></pattern><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#32e8b5" stop-opacity=".35"/><stop offset="1" stop-color="#32e8b5" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#grid)"/><path d="M0 204L67 175 98 184 157 121 182 138 222 99 253 128 288 119 317 145 369 68 392 86 444 39 472 56 510 11V245H0" fill="url(#fade)" stroke="#52dcb4" stroke-width="3"/><circle cx="444" cy="39" r="10" fill="#6efed3" stroke="#307c72" stroke-width="5"/></svg>
@@ -12,8 +21,8 @@
 <h1>Explore a trader’s portfolio</h1>
 <form><input id="query" placeholder="Username or 0x address" required autocomplete="off"><button>Search →</button></form>
 </article>
-<section></section><nav></nav><p role="status"></p><div hidden><table></table></div><button id="more" hidden>Load more</button>
-<footer><small>Public data from Polymarket · USD · Read-only</small></footer>
+<section></section><section-panel id="panel" style="display:block"></section-panel><nav></nav><p role="status"></p><div hidden><table></table></div><button id="more" hidden>Load more</button>
+<footer><small>Win rate excludes break-even closed positions. First deposit is the earliest recorded by Polymarket.<br>Public data from Polymarket · USD · Read-only</small></footer>
 </main>
 <script>
 const $=s=>document.querySelector(s), q=$('input'), table=$('table'), more=$('#more'), msg=$('p')
@@ -42,6 +51,7 @@ function fail(id,e){if(id===version)msg.textContent='Could not load data. '+e.me
 async function search(input){
  const name=input.trim().replace(/^@/,'')
  if(address(name))return profile(name,'')
+ current=null;$('#panel').replaceChildren()
  const leaders=!input, id=reset(leaders?'Top traders':'Matching profiles',leaders?['Trader','Volume','Profit / loss']:['Trader','Profile address'])
  if(leaders)$('section aside').textContent='Past month · Ranked by profit'
  else button($('section aside'),'Top traders',home)
@@ -59,23 +69,121 @@ async function search(input){
  }catch(e){fail(id,e)}
 }
 function home(){q.value='';search('')}
-function profile(wallet,name,tab=0){
+const types='TRADE,SPLIT,MERGE,REDEEM,CONVERSION,MIGRATION,REWARD,YIELD,MAKER_REBATE,TAKER_REBATE,REFERRAL_REWARD,DEPOSIT,WITHDRAWAL,DIRECTIONAL_SPLIT,DIRECTIONAL_MERGE,THRESHOLD_COMPOSE,THRESHOLD_DECOMPOSE,TIP'
+let current
+function dashboard(user){
+ if(current===user)return
+ current=user
+ const panel=$('#panel')
+ panel.innerHTML='<summary></summary><figure><b>Profit & loss</b><span id="ranges"></span><output></output><canvas height="202" aria-label="Cumulative economic P&L in USD"></canvas><small id="dates"></small></figure>'
+ const cells={}
+ for(const label of ['All-time P&L','Win rate','First deposit','Volume','Deposits','Withdrawals','Biggest win','Trades']){
+ const c=document.createElement('span')
+ c.innerHTML='<small>'+label+'</small><b>…</b><small></small>'
+ $('summary').append(c)
+ cells[label]=(value,note='')=>{c.children[1].innerHTML=value;c.lastChild.textContent=note}
+ }
+ get('user-stats',{user}).then(({data:s})=>{
+ const a=s?.all_time_pnl
+ cells['All-time P&L'](pnl(a?.economic_pnl),'Economic P&L')
+ cells.Volume(money(a?.volume_usdc),'USDC')
+ cells.Trades(s?.trades?.toLocaleString()??'—',s?.join_date?'Joined '+new Date(s.join_date*1000).toLocaleDateString():'')
+ cells['Biggest win'](money(s?.biggest_win))
+ }).catch(()=>['All-time P&L','Volume','Trades','Biggest win'].forEach(k=>cells[k]('Unavailable')))
+ async function scan(funds,cursor,totals={wins:0,losses:0,dep:0,out:0,count:0}){
+ const labels=funds?['Deposits','Withdrawals','First deposit']:['Win rate']
+ try{
+ for(let page=0;page<10;page++){
+ const r=await get(funds?'activity':'positions',{user,limit:500,...funds?{type:'DEPOSIT,WITHDRAWAL',sort_direction:'ASC',exclude_deposits_withdrawals:false}:{status:'CLOSED'},...cursor?{cursor}:{}})
+ if(user!==current)return
+ for(const x of r.data||[]){
+ if(funds){
+ if(x.type==='DEPOSIT'){totals.first??=x;totals.dep+=x.usdc_size}
+ else if(x.type==='WITHDRAWAL')totals.out+=x.usdc_size
+ }else if(x.realized_pnl>0)totals.wins++
+ else if(x.realized_pnl<0)totals.losses++
+ totals.count++
+ }
+ cursor=r.pagination?.has_more&&r.pagination.next_cursor
+ const prefix=cursor?'Partial · ':''
+ if(funds){
+ const f=totals.first
+ cells['First deposit'](money(f?.usdc_size),f?date(f.timestamp):'None recorded yet')
+ cells.Deposits(money(totals.dep),prefix+'Recorded inflows')
+ cells.Withdrawals(money(totals.out),prefix+'Recorded outflows')
+ }else{
+ const {wins,losses}=totals
+ cells['Win rate'](cursor?'Scanning…':wins+losses?(wins*100/(wins+losses)).toFixed(1)+'%':'—',cursor?totals.count+' checked':wins+' wins · '+losses+' losses')
+ }
+ if(!cursor)return
+ }
+ if(!funds)cells['Win rate']('Incomplete',totals.count+' checked');const b=button(panel,'Scan more '+(funds?'transfers':'closed positions')+' ('+totals.count+' checked)',()=>{b.remove();scan(funds,cursor,totals)})
+ }catch{labels.forEach(k=>cells[k]('Unavailable'))}
+ }
+ scan(true);scan(false)
+ const canvas=$('canvas'),out=$('output'),dates=$('#dates')
+ out.textContent='Loading history…'
+ get('user-pnl',{user,interval:'all',fidelity:'1d'}).then(({data})=>{
+ if(!canvas.isConnected)return
+ const all=(data?.points||[]).filter(p=>Number.isFinite(p.economic_pnl)).sort((a,b)=>a.timestamp-b.timestamp)
+ if(!all.length){out.textContent='No P&L history available';canvas.hidden=true;return}
+ const day=p=>new Date(p.timestamp*1000).toLocaleDateString()
+ function plot(days,active){
+ for(const b of document.querySelectorAll('#ranges button'))b.className=b===active?'on':''
+ const pts=all.filter(p=>!days||p.timestamp>=all.at(-1).timestamp-(days-1)*86400)
+ const vals=pts.map(p=>p.economic_pnl),lo=Math.min(...vals),hi=Math.max(...vals)
+ const color=vals.at(-1)>=vals[0]?'#098368':'#ce4660'
+ const w=canvas.clientWidth,h=202,c=canvas.getContext('2d')
+ canvas.width=w*2;canvas.height=h*2;c.scale(2,2)
+ const x=i=>6+(w-12)*(pts.length===1?.5:i/(pts.length-1))
+ const y=v=>hi===lo?100:174-146*(v-lo)/(hi-lo)
+ c.fillStyle='#647689';c.font='12px system-ui'
+ for(const v of new Set([hi,(hi+lo)/2,lo])){
+ c.fillText(money(v),4,y(v)-7);c.fillStyle='#e8edf1';c.fillRect(0,y(v),w,1);c.fillStyle='#647689'
+ }
+ const line=new Path2D()
+ vals.forEach((v,i)=>line.lineTo(x(i),y(v)))
+ c.strokeStyle=color;c.lineWidth=2.5;c.stroke(line)
+ line.lineTo(x(vals.length-1),190);line.lineTo(x(0),190)
+ const g=c.createLinearGradient(0,0,0,190);g.addColorStop(0,color+'44');g.addColorStop(1,color+'02');c.fillStyle=g;c.fill(line)
+ c.fillStyle=color;c.beginPath();c.arc(x(vals.length-1),y(vals.at(-1)),4,0,7);c.fill()
+ const show=i=>out.textContent=day(pts[i])+' · '+money(vals[i])
+ canvas.onpointermove=e=>show(Math.max(0,Math.min(vals.length-1,Math.round((e.offsetX-6)/(w-12)*(vals.length-1)))))
+ canvas.onpointerleave=()=>show(vals.length-1);show(vals.length-1)
+ dates.textContent=day(pts[0])+' — '+day(pts.at(-1))+' · Cumulative economic P&L'
+ }
+ for(const d of [7,30,90,0]){
+ const b=button($('#ranges'),d?d+'D':'All',()=>plot(d,b))
+ if(!d)b.click()
+ }
+ }).catch(()=>{out.textContent='History unavailable';canvas.hidden=true})
+}
+function profile(wallet,name,tab=0,filter=types){
  const activity=tab===2,closed=tab===1
  const id=reset(name||short(wallet),activity?['Market','Action','Shares','Price','Amount','Local time']:['Market',closed?'Total shares':'Shares','Avg. entry',closed?'Last update':'Price',closed?'Realized P&L':'Value',...closed?[]:['Total P&L']])
  $('h2').insertAdjacentHTML('beforeend','<small>'+wallet+'</small>')
  $('section aside').innerHTML='<a target="_blank" rel="noopener" href="https://polymarket.com/profile/'+wallet+'">Polymarket ↗</a>'
  button($('section aside'),'Top traders',home)
  ;['Open positions','Closed','Activity'].forEach((t,i)=>button($('nav'),t,()=>profile(wallet,name,i)).className=i===tab?'on':'')
+ dashboard(wallet)
+ if(activity){
+ const select=document.createElement('select')
+ select.setAttribute('aria-label','Activity type')
+ select.add(new Option('All activity',types))
+ for(const t of types.split(','))select.add(new Option(t.replaceAll('_',' '),t))
+ select.value=filter;select.onchange=()=>profile(wallet,name,2,select.value)
+ $('nav').append(select)
+ }
  async function load(cursor){
  more.disabled=true;msg.textContent='Loading…'
  try{
- const result=await get(activity?'activity':'positions',{user:wallet,limit:25,...activity?{}:{status:closed?'CLOSED':'OPEN'},...cursor?{cursor}:{}})
+ const result=await get(activity?'activity':'positions',{user:wallet,limit:25,...activity?{type:filter,exclude_deposits_withdrawals:false}:{status:closed?'CLOSED':'OPEN'},...cursor?{cursor}:{}})
  if(id!==version)return
  for(const x of result.data||[]){
  if(!name&&x.name){name=x.name;$('h2').firstChild.textContent=name}
  const title=esc(x.title||x.type||'Position')
  const market=(x.event_slug?'<a target="_blank" rel="noopener" href="https://polymarket.com/event/'+encodeURIComponent(x.event_slug)+'">'+title+'</a>':title)+'<small>'+esc(x.outcome)+(x.redeemable?' · Redeemable':'')+'</small>'
- row([market,...activity?[esc(x.side||x.type),x.size??'—',x.type==='TRADE'?price(x.price):'—',money(x.usdc_size),date(x.timestamp)]:closed?[x.total_size,price(x.avg_price),date(x.last_event_at),pnl(x.realized_pnl)]:[x.current_size,price(x.avg_price),price(x.current_price),money(x.current_value),pnl(x.total_pnl)]])
+ row([market,...activity?[esc([x.type,x.side].filter(Boolean).join(' '))+(/^0x[a-f0-9]{64}$/i.test(x.transaction_hash)?'<small><a target="_blank" rel="noopener" href="https://polygonscan.com/tx/'+x.transaction_hash+'">Transaction ↗</a></small>':''),['DEPOSIT','WITHDRAWAL','TIP'].includes(x.type)?'—':x.size??'—',x.type==='TRADE'?price(x.price):'—',money(x.type==="TIP"?x.size:x.usdc_size),date(x.timestamp)]:closed?[x.total_size,price(x.avg_price),date(x.last_event_at),pnl(x.realized_pnl)]:[x.current_size,price(x.avg_price),price(x.current_price),money(x.current_value),pnl(x.total_pnl)]])
  }
  finish('No records found for this address in this tab.')
  const next=result.pagination?.next_cursor
