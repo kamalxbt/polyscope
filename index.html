@@ -2,28 +2,54 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PolyScope · Trader explorer</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:#132539;font:15px system-ui,sans-serif}main,header{width:min(1080px,93%);margin:auto}header,section,form,nav{display:flex;align-items:center;gap:12px}header{height:78px;font-size:22px;letter-spacing:-1px;font-weight:750}small,aside{font-size:13px;letter-spacing:0;font-weight:450;color:#617184}aside{margin-left:auto}article{background:#0b2731;border-radius:20px;color:white;padding:42px;position:relative;overflow:hidden}article svg{position:absolute;right:0;bottom:0;width:48%;height:100%}h1{font-size:clamp(29px,4vw,44px);letter-spacing:-1.7px;margin:9px 0 24px}label{font-weight:bold;color:#71e5c0;font-size:11px;letter-spacing:2px}form{position:relative;background:white;padding:6px 6px 6px 17px;border-radius:12px;max-width:605px;color:#627387}input,button{font:inherit;border:none;background:none;color:inherit}input{flex:1;min-width:0;outline:none;font-size:16px}form:focus-within{box-shadow:0 0 0 3px #23aa94}button,a{cursor:pointer;font-weight:600;text-decoration:none;color:inherit}button:hover,a:hover{color:#098370}form button{background:#64e3bc;color:#092a29;padding:13px 21px;border-radius:8px}section{margin:29px 0 17px;flex-wrap:wrap}h2{margin:0;letter-spacing:-.7px;font-size:23px;overflow-wrap:anywhere}div{overflow:auto;background:white;border:1px solid #dfe5eb;border-radius:15px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:17px;text-align:right;border-bottom:1px solid #edf0f3;white-space:nowrap}th{background:#fafbfc;color:#617184;font-size:12px}td:first-child,th:first-child{text-align:left;padding-left:23px;white-space:normal;min-width:220px;overflow-wrap:anywhere}td button{overflow-wrap:anywhere;max-width:240px;text-align:left;padding:0}td small,section small{display:block;margin-top:4px;overflow-wrap:anywhere}i{display:inline-grid;place-items:center;font-style:normal;margin-right:13px;width:36px;height:36px;border-radius:50%;font-weight:bold}nav{margin-bottom:14px;flex-wrap:wrap;gap:4px}nav button,#more{padding:9px 12px;border-radius:8px;font-size:14px}nav .on,#more{background:#d6f6ec;color:#086c59}p{color:#596a7a;font-size:14px}footer{margin:22px 0 50px;text-align:center}#more{margin:16px auto 0;display:block}#more[hidden]{display:none}strong{color:#078465}.loss{color:#c34253}tr:last-child td{border:0}section aside{display:flex;gap:12px} @media(max-width:650px){article{padding:24px 14px}form{padding-left:10px;gap:4px}form button{padding:12px}input{font-size:14px}article svg{opacity:.2}td,th,td:first-child,th:first-child{padding:13px}body{font-size:14px}section aside{margin:0}header aside{font-size:11px}td:first-child{min-width:170px}}
-
-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-summary span,figure{padding:18px;background:white;border:1px solid #dfe5eb;border-radius:14px}
-summary b,output{display:block;margin:6px 0;font-size:21px;overflow-wrap:anywhere}
-figure{margin:12px 0 20px}canvas{width:100%;height:202px}#ranges{float:right}
-#ranges button,select,#panel>button{font:inherit;border:0;padding:6px 10px;border-radius:7px;font-size:14px}
-#ranges .on,#panel>button{background:#d6f6ec;color:#086c59}
-#panel>button{margin:0 6px 12px 0}body:has(figure) article{padding:16px 22px}body:has(figure) article :is(label,h1){display:none}
-@media(max-width:720px){summary{grid-template-columns:repeat(2,minmax(0,1fr))}summary span,figure{padding:11px}summary b,output{font-size:17px}#ranges button{padding:4px 6px}output{clear:both;padding-top:8px}}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#0b0e14;color:#edf1f9;font:14px system-ui;font-variant-numeric:tabular-nums;color-scheme:dark;--line:#282e39;--accent:#92f5c7;--g:clamp(7px,1.5vh,18px);padding:0 2vw var(--g);height:100dvh;display:grid;gap:var(--g);grid-template-rows:8% 5% 34% minmax(0,1fr)}
+header,form,nav,h3,footer,.item,#ranges{display:flex;align-items:center;gap:9px}
+header{border-bottom:1px solid var(--line);font-weight:750;font-size:21px;letter-spacing:-.8px}
+button,input,select{font:500 13px system-ui;color:inherit;border:0;border-radius:7px;padding:6px 10px;background:#242b38}
+button,select,.item,summary span{cursor:pointer}button:hover,.item:hover,summary span:hover{background:#303949}button:disabled{opacity:.35;cursor:default}
+form{margin-left:auto;background:#191e28;border:1px solid #303644;padding:4px;border-radius:10px;width:min(43%,520px)}
+input{background:none;flex:1}form button,.on{background:var(--accent);color:#091b17;font-weight:700}form button:hover,.on:hover{background:#bfffe1}
+a{color:var(--accent);text-decoration:none}nav b{font-size:20px;letter-spacing:-.6px}nav i{border-radius:50%;height:30px;aspect-ratio:1;background:linear-gradient(145deg,#95ffce,#6473ff 65%,#282336)}
+nav a{margin-left:auto}small,#dates,footer,output{color:#99a6bb;font-size:12px}
+#panel,summary,main{display:grid;gap:var(--g);min-height:0}
+#panel{grid-template-columns:1.22fr 1fr;grid-template-rows:100%}
+summary{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr)}
+figure,summary span,article,dialog{margin:0;background:#151922;border:1px solid var(--line);border-radius:14px;padding:clamp(9px,1.1vw,22px);min-height:0}
+summary span{display:flex;flex-direction:column;justify-content:center;gap:.6vh}
+summary b{font-size:clamp(15px,1.45vw,30px);letter-spacing:-.6px}
+summary span:first-child{background:linear-gradient(125deg,#18362f,#152224);border-color:#285044}
+strong{color:#74e8b2}.loss{color:#ff8597}
+small,b,output,.item span,nav a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+figure{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:1fr auto;align-items:center;gap:3px}
+#ranges{gap:3px}#ranges button{font-size:11px;padding:4px 7px}canvas,output,#dates{grid-column:1/-1}canvas{width:100%;height:100%;min-height:0;cursor:crosshair}
+main{grid-template-columns:repeat(3,1fr);grid-template-rows:100%}
+article{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-block:0}
+h3{margin:0;height:clamp(37px,6vh,65px);font-size:15px;border-bottom:1px solid var(--line)}
+h3:before{content:'';width:9px;height:9px;border-radius:3px;background:var(--accent)}
+article:nth-child(2) h3:before{background:#ad98ff}article:last-child h3:before{background:#76bcff}
+select{margin-left:auto;width:48%;font-size:11px}
+footer{border-top:1px solid var(--line);height:clamp(33px,5.7vh,60px)}footer span{margin-right:auto}footer button{padding:2px 11px;font-size:17px}
+.list{min-height:0;display:grid;grid-auto-rows:1fr;align-content:start}
+.item{text-align:left;width:100%;padding:0;background:none;border-radius:0;border-bottom:1px solid #242a35;font-size:13px}
+.item:last-child{border:none}.item span{flex:1}.item span+span{text-align:right;flex:0 0 33%}.item small{margin-top:3px;font-size:11px}
+.item img{width:30px;height:30px;border-radius:8px;object-fit:cover}
+dialog{margin:auto;width:min(460px,96vw);padding:18px;overflow-wrap:anywhere}dialog::backdrop{background:#05080dc9;backdrop-filter:blur(4px)}dialog .item{height:clamp(32px,7vh,55px)}dialog>button{float:right}dialog p{line-height:1.65;white-space:pre-line}
+@media(max-width:1100px){#panel{grid-template-columns:1.5fr 1fr}summary span{padding:7px}summary small{font-size:10px}.item img{display:none}}
+@media(max-width:760px){
+body{grid-template-rows:7% 4% 38% minmax(0,1fr);--g:5px;font-size:12px}
+header{font-size:0;gap:5px}header svg{width:30px}form{width:auto;flex:1}header button{font-size:11px;padding:5px}nav b{font-size:15px}nav i{height:20px}
+#panel{grid-template-columns:1fr;grid-template-rows:42% 1fr}summary span{padding:4px;gap:1px}summary b{font-size:13px}summary small:last-child,#dates{display:none}
+figure{padding:5px 9px;gap:0}main{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
+article{grid-template-columns:1fr auto;grid-template-rows:29px minmax(0,1fr);padding:0 9px}
+h3,footer{height:29px;font-size:12px;border:0;gap:4px}footer{grid-column:2;grid-row:1;font-size:10px}footer button{font-size:13px;padding:2px 9px}
+.list{grid-column:1/-1}.item{font-size:12px}.item small{margin:0}select{padding:3px;margin-right:5px}output{font-size:10px}}
+@media(max-height:550px){body{grid-template-rows:38px 23px 31% 1fr;--g:3px}header svg{height:30px}form{padding:0}summary small:last-child,#dates,.item small{display:none}figure,summary span{padding:2px 6px}h3,footer{height:26px;font-size:11px}main{grid-template-columns:repeat(3,1fr);grid-template-rows:100%}article{grid-template-columns:1fr;grid-template-rows:26px 1fr 24px;padding:0 5px}footer{grid-row:3;grid-column:1}#panel{grid-template-columns:1.4fr 1fr;grid-template-rows:100%}#ranges button{padding:2px}figure>b{font-size:10px}}
+@media(max-height:550px){h3,footer{min-height:0}article{grid-template-rows:27px minmax(0,1fr) 27px}}
 </style>
-<header><a href="./" style="display:flex;align-items:center;gap:10px;font-weight:800"><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#082e37"/><circle cx="21" cy="20" r="12" stroke="#66edc2" fill="none" stroke-width="3"/><path d="M30 29l7 7M13 24l6-6 4 4 6-7" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/></svg>PolyScope</a><aside>Polymarket explorer</aside></header>
-<main>
-<article>
-<svg viewBox="0 0 500 240" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#79ddce" opacity=".18"/></pattern><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#32e8b5" stop-opacity=".35"/><stop offset="1" stop-color="#32e8b5" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#grid)"/><path d="M0 204L67 175 98 184 157 121 182 138 222 99 253 128 288 119 317 145 369 68 392 86 444 39 472 56 510 11V245H0" fill="url(#fade)" stroke="#52dcb4" stroke-width="3"/><circle cx="444" cy="39" r="10" fill="#6efed3" stroke="#307c72" stroke-width="5"/></svg>
-<label for="query">TRADER LOOKUP</label>
-<h1>Explore a trader’s portfolio</h1>
-<form><input id="query" placeholder="Username or 0x address" required autocomplete="off"><button>Search →</button></form>
-</article>
-<section></section><section-panel id="panel" style="display:block"></section-panel><nav></nav><p role="status"></p><div hidden><table></table></div><button id="more" hidden>Load more</button>
-<footer><small>Win rate excludes break-even closed positions. First deposit is the earliest recorded by Polymarket.<br>Public data from Polymarket · USD · Read-only</small></footer>
-</main>
+<header><a href="#" onclick="event.preventDefault();lookup()" style="display:flex;align-items:center;gap:10px;font-weight:800"><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#082e37"/><circle cx="21" cy="20" r="12" stroke="#66edc2" fill="none" stroke-width="3"/><path d="M30 29l7 7M13 24l6-6 4 4 6-7" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/></svg>PolyScope</a><form><input placeholder="Username or 0x wallet" aria-label="Search Polymarket" required><button>Search</button></form><button id="top">Top traders</button></header>
+<nav><i></i><b>Loading trader…</b></nav>
+<div id="panel"></div><main></main>
+<dialog><button onclick="this.parentNode.close()">Close</button><div id="detail"></div></dialog>
 <script>
 const $=s=>document.querySelector(s), q=$('input'), table=$('table'), more=$('#more'), msg=$('p')
 const address=s=>/^0x[a-f0-9]{40}$/i.test(s), short=s=>s.slice(0,6)+'…'+s.slice(-4)
@@ -39,36 +65,6 @@ async function get(path,params,gamma=false){
  return r.json()
 }
 function button(parent,name,fn){const b=document.createElement('button');b.textContent=name;b.onclick=fn;parent.append(b);return b}
-function reset(title,cols){
- $('section').innerHTML='<h2>'+esc(title)+'</h2><aside></aside>'
- $('nav').replaceChildren();more.hidden=$('div').hidden=true;more.disabled=false
- table.innerHTML='<thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody></tbody>'
- msg.textContent='Loading…';return ++version
-}
-function row(cells){const tr=$('tbody').insertRow();for(const html of cells)tr.insertCell().innerHTML=html;return tr.cells[0]}
-function finish(empty){$('div').hidden=!$('tbody').rows.length;msg.textContent=$('div').hidden?empty:''}
-function fail(id,e){if(id===version)msg.textContent='Could not load data. '+e.message}
-async function search(input){
- const name=input.trim().replace(/^@/,'')
- if(address(name))return profile(name,'')
- current=null;$('#panel').replaceChildren()
- const leaders=!input, id=reset(leaders?'Top traders':'Matching profiles',leaders?['Trader','Volume','Profit / loss']:['Trader','Profile address'])
- if(leaders)$('section aside').textContent='Past month · Ranked by profit'
- else button($('section aside'),'Top traders',home)
- if(!leaders&&(!name||/^0x[a-f0-9]+$/i.test(name))){msg.textContent='Enter a username or a full 42-character profile address.';return}
- try{
- const list=leaders?(await get('leaderboard',{time_period:'MONTH',limit:10})).data:(await get('public-search',{q:name,search_profiles:true,limit_per_type:20},true)).profiles
- if(id!==version)return
- for(const x of list||[]){
- const wallet=x.proxyWallet||x.user_id;if(!address(wallet))continue
- const label=x.user_name||x.name||x.pseudonym||short(wallet)
- const cell=row(['<i style="background:hsl('+parseInt(wallet.slice(2,6),16)%360+' 68% 89%)">'+esc(label[0].toUpperCase())+'</i>',...leaders?[money(x.volume),pnl(x.pnl)]:[short(wallet)]])
- button(cell,label,()=>profile(wallet,label))
- }
- finish(leaders?'Leaderboard unavailable. You can still search.':'No matching profiles. Try a Polymarket profile address.')
- }catch(e){fail(id,e)}
-}
-function home(){q.value='';search('')}
 const types='TRADE,SPLIT,MERGE,REDEEM,CONVERSION,MIGRATION,REWARD,YIELD,MAKER_REBATE,TAKER_REBATE,REFERRAL_REWARD,DEPOSIT,WITHDRAWAL,DIRECTIONAL_SPLIT,DIRECTIONAL_MERGE,THRESHOLD_COMPOSE,THRESHOLD_DECOMPOSE,TIP'
 let current
 function dashboard(user){
@@ -81,7 +77,20 @@ function dashboard(user){
  const c=document.createElement('span')
  c.innerHTML='<small>'+label+'</small><b>…</b><small></small>'
  $('summary').append(c)
- cells[label]=(value,note='')=>{c.children[1].innerHTML=value;c.lastChild.textContent=note}
+ c.tabIndex=0
+ c.onclick=()=>popup(label,(c.children[1].dataset.full||c.children[1].innerText)+'\n'+c.lastChild.innerText+(label==='Win rate'?'\nClosed positions only. Break-even results excluded.':label==='First deposit'?'\nEarliest recorded deposit.':''))
+ c.onkeydown=e=>{if(e.key==='Enter')c.click()}
+ cells[label]=(value,note='')=>{c.children[1].innerHTML=value;c.lastChild.textContent=note
+ const big=c.children[1]
+ big.dataset.full=big.innerText
+ const fit=()=>{
+ big.textContent=big.dataset.full
+ const n=Number(big.innerText.replace(/[$,+]/g,''))
+ if(Number.isFinite(n)&&big.scrollWidth>big.clientWidth)big.textContent=n.toLocaleString('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1})
+ if(label==='All-time P&L')big.style.color=n<0?'#ff8597':'#74e8b2'
+ c.firstChild.textContent=note.startsWith('Partial')?label+'*':label
+ }
+ c.fit=fit;fit()}
  }
  get('user-stats',{user}).then(({data:s})=>{
  const a=s?.all_time_pnl
@@ -117,7 +126,9 @@ function dashboard(user){
  }
  if(!cursor)return
  }
- if(!funds)cells['Win rate']('Incomplete',totals.count+' checked');const b=button(panel,'Scan more '+(funds?'transfers':'closed positions')+' ('+totals.count+' checked)',()=>{b.remove();scan(funds,cursor,totals)})
+ if(!funds)cells['Win rate']('Incomplete',totals.count+' checked');const c=$('summary').children[funds?4:1]
+ c.fit=null;c.children[1].dataset.full='';c.children[1].textContent='Continue →'
+ c.onclick=()=>{c.onclick=()=>popup(c.firstChild.innerText,(c.children[1].dataset.full||c.children[1].innerText)+' '+c.lastChild.innerText);c.children[1].textContent='Scanning…';scan(funds,cursor,totals)}
  }catch{labels.forEach(k=>cells[k]('Unavailable'))}
  }
  scan(true);scan(false)
@@ -132,20 +143,20 @@ function dashboard(user){
  for(const b of document.querySelectorAll('#ranges button'))b.className=b===active?'on':''
  const pts=all.filter(p=>!days||p.timestamp>=all.at(-1).timestamp-(days-1)*86400)
  const vals=pts.map(p=>p.economic_pnl),lo=Math.min(...vals),hi=Math.max(...vals)
- const color=vals.at(-1)>=vals[0]?'#098368':'#ce4660'
- const w=canvas.clientWidth,h=202,c=canvas.getContext('2d')
+ const color=vals.at(-1)>=vals[0]?'#74e8b2':'#ff8597'
+ const w=canvas.clientWidth,h=Math.max(50,canvas.clientHeight),c=canvas.getContext('2d')
  canvas.width=w*2;canvas.height=h*2;c.scale(2,2)
  const x=i=>6+(w-12)*(pts.length===1?.5:i/(pts.length-1))
- const y=v=>hi===lo?100:174-146*(v-lo)/(hi-lo)
- c.fillStyle='#647689';c.font='12px system-ui'
+ const y=v=>hi===lo?h/2:h-6-(h-22)*(v-lo)/(hi-lo)
+ c.fillStyle='#96a4bb';c.font='12px system-ui'
  for(const v of new Set([hi,(hi+lo)/2,lo])){
- c.fillText(money(v),4,y(v)-7);c.fillStyle='#e8edf1';c.fillRect(0,y(v),w,1);c.fillStyle='#647689'
+ if(h>110)c.fillText(money(v),4,y(v)-4);c.fillStyle='#303846';c.fillRect(0,y(v),w,1);c.fillStyle='#96a4bb'
  }
  const line=new Path2D()
  vals.forEach((v,i)=>line.lineTo(x(i),y(v)))
  c.strokeStyle=color;c.lineWidth=2.5;c.stroke(line)
- line.lineTo(x(vals.length-1),190);line.lineTo(x(0),190)
- const g=c.createLinearGradient(0,0,0,190);g.addColorStop(0,color+'44');g.addColorStop(1,color+'02');c.fillStyle=g;c.fill(line)
+ line.lineTo(x(vals.length-1),h);line.lineTo(x(0),h)
+ const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,color+'44');g.addColorStop(1,color+'02');c.fillStyle=g;c.fill(line)
  c.fillStyle=color;c.beginPath();c.arc(x(vals.length-1),y(vals.at(-1)),4,0,7);c.fill()
  const show=i=>out.textContent=day(pts[i])+' · '+money(vals[i])
  canvas.onpointermove=e=>show(Math.max(0,Math.min(vals.length-1,Math.round((e.offsetX-6)/(w-12)*(vals.length-1)))))
@@ -156,42 +167,111 @@ function dashboard(user){
  const b=button($('#ranges'),d?d+'D':'All',()=>plot(d,b))
  if(!d)b.click()
  }
+ const observer=new ResizeObserver(()=>{if(canvas.isConnected)$('#ranges .on')?.click();else observer.disconnect()})
+ observer.observe(canvas)
  }).catch(()=>{out.textContent='History unavailable';canvas.hidden=true})
 }
-function profile(wallet,name,tab=0,filter=types){
- const activity=tab===2,closed=tab===1
- const id=reset(name||short(wallet),activity?['Market','Action','Shares','Price','Amount','Local time']:['Market',closed?'Total shares':'Shares','Avg. entry',closed?'Last update':'Price',closed?'Realized P&L':'Value',...closed?[]:['Total P&L']])
- $('h2').insertAdjacentHTML('beforeend','<small>'+wallet+'</small>')
- $('section aside').innerHTML='<a target="_blank" rel="noopener" href="https://polymarket.com/profile/'+wallet+'">Polymarket ↗</a>'
- button($('section aside'),'Top traders',home)
- ;['Open positions','Closed','Activity'].forEach((t,i)=>button($('nav'),t,()=>profile(wallet,name,i)).className=i===tab?'on':'')
- dashboard(wallet)
- if(activity){
- const select=document.createElement('select')
- select.setAttribute('aria-label','Activity type')
- select.add(new Option('All activity',types))
- for(const t of types.split(','))select.add(new Option(t.replaceAll('_',' '),t))
- select.value=filter;select.onchange=()=>profile(wallet,name,2,select.value)
- $('nav').append(select)
- }
- async function load(cursor){
- more.disabled=true;msg.textContent='Loading…'
- try{
- const result=await get(activity?'activity':'positions',{user:wallet,limit:25,...activity?{type:filter,exclude_deposits_withdrawals:false}:{status:closed?'CLOSED':'OPEN'},...cursor?{cursor}:{}})
- if(id!==version)return
- for(const x of result.data||[]){
- if(!name&&x.name){name=x.name;$('h2').firstChild.textContent=name}
- const title=esc(x.title||x.type||'Position')
- const market=(x.event_slug?'<a target="_blank" rel="noopener" href="https://polymarket.com/event/'+encodeURIComponent(x.event_slug)+'">'+title+'</a>':title)+'<small>'+esc(x.outcome)+(x.redeemable?' · Redeemable':'')+'</small>'
- row([market,...activity?[esc([x.type,x.side].filter(Boolean).join(' '))+(/^0x[a-f0-9]{64}$/i.test(x.transaction_hash)?'<small><a target="_blank" rel="noopener" href="https://polygonscan.com/tx/'+x.transaction_hash+'">Transaction ↗</a></small>':''),['DEPOSIT','WITHDRAWAL','TIP'].includes(x.type)?'—':x.size??'—',x.type==='TRADE'?price(x.price):'—',money(x.type==="TIP"?x.size:x.usdc_size),date(x.timestamp)]:closed?[x.total_size,price(x.avg_price),date(x.last_event_at),pnl(x.realized_pnl)]:[x.current_size,price(x.avg_price),price(x.current_price),money(x.current_value),pnl(x.total_pnl)]])
- }
- finish('No records found for this address in this tab.')
- const next=result.pagination?.next_cursor
- more.hidden=!result.pagination?.has_more||!next||next===cursor;more.onclick=()=>load(next)
- }catch(e){fail(id,e)}finally{if(id===version)more.disabled=false}
- }
- load()
+const dialog=$('dialog'),detail=$('#detail')
+function popup(title,body=''){
+ detail.innerHTML='<h4>'+esc(title)+'</h4><p>'+esc(body)+'</p>'
+ if(!dialog.open)dialog.showModal()
 }
-$('form').onsubmit=e=>{e.preventDefault();search(q.value)}
-home()
+function grid(user,index){
+ const activity=index===2,closed=index===1
+ const card=document.createElement('article')
+ card.innerHTML='<h3>'+['Open positions','Closed positions','Activity'][index]+'</h3><div class="list"></div><footer><span></span></footer>'
+ $('main').append(card)
+ const list=card.querySelector('.list'),foot=card.querySelector('footer'),info=foot.firstChild
+ let filter=types,rows=[],cursor,page=0,serial=0,busy=false,size
+ const back=button(foot,'‹',()=>{page--;render()})
+ const next=button(foot,'›',()=>{page++;render()})
+ back.ariaLabel='Previous page';next.ariaLabel='Next page'
+ if(activity){
+ const sel=document.createElement('select');sel.ariaLabel='Activity type'
+ sel.add(new Option('All activity',types))
+ for(const t of types.split(','))sel.add(new Option(t.replaceAll('_',' '),t))
+ card.firstChild.append(sel)
+ sel.onchange=()=>{filter=sel.value;rows=[];page=0;cursor=null;load()}
+ }
+ async function load(){
+ const id=++serial
+ busy=true;back.disabled=next.disabled=true;info.textContent='Loading…';list.replaceChildren()
+ try{
+ const r=await get(activity?'activity':'positions',{user,limit:50,...activity?{type:filter,exclude_deposits_withdrawals:false}:{status:closed?'CLOSED':'OPEN'},...cursor?{cursor}:{}})
+ if(id!==serial)return
+ rows.push(...r.data||[]);cursor=r.pagination?.has_more&&r.pagination.next_cursor
+ busy=false;render()
+ }catch{
+ if(id!==serial)return
+ info.textContent='Unavailable';button(list,'Retry',load)
+ }
+ }
+ function render(){
+ if(busy||!size)return
+ const start=page*size
+ if(start+size>rows.length&&cursor)return load()
+ if(start>=rows.length&&page){page--;return render()}
+ const part=rows.slice(start,start+size)
+ list.replaceChildren()
+ info.textContent=part.length?(start+1)+'–'+(start+part.length)+(cursor?'':' of '+rows.length):'No records'
+ back.disabled=!page;next.disabled=!cursor&&start+size>=rows.length
+ for(const x of part){
+ const title=x.title||x.type||'Position',action=[x.type,x.side].filter(Boolean).join(' ')
+ const amount=money(x.type==='TIP'?x.size:x.usdc_size)
+ const gain=closed?x.realized_pnl:x.total_pnl
+ const shares=closed?x.total_size:x.current_size
+ const sub=activity?[action,x.outcome].filter(Boolean).join(' · '):[x.outcome,x.redeemable?'Redeemable':null,shares+' shares'].filter(Boolean).join(' · ')
+ const note=activity?date(x.timestamp):closed?'Realized P&L':money(x.current_value)+' value'
+ const b=button(list,'',()=>{
+ popup(title,sub+'\n'+(activity?amount+' · '+date(x.timestamp)+(x.type==='TRADE'?'\n'+x.size+' shares at '+price(x.price):''):'Average entry '+price(x.avg_price)+'\n'+(closed?'Last update '+date(x.last_event_at):'Price '+price(x.current_price)+' · Value '+money(x.current_value))+'\n'+(closed?'Realized':'Total')+' P&L '+money(gain)))
+ if(x.event_slug)detail.insertAdjacentHTML('beforeend','<a target="_blank" rel="noopener" href="https://polymarket.com/event/'+encodeURIComponent(x.event_slug)+'">Market ↗</a> ')
+ if(/^0x[a-f0-9]{64}$/i.test(x.transaction_hash))detail.insertAdjacentHTML('beforeend','<a target="_blank" rel="noopener" href="https://polygonscan.com/tx/'+x.transaction_hash+'">Transaction ↗</a>')
+ })
+ b.className='item';b.title=title
+ b.innerHTML='<span>'+esc(title)+'<small>'+esc(sub)+'</small></span><span>'+(activity?amount:pnl(gain))+'<small>'+esc(note)+'</small></span>'
+ if(x.icon?.startsWith('https://')){const img=new Image();img.alt='';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=x.icon;b.prepend(img)}
+ }
+ }
+ const resize=new ResizeObserver(()=>{
+ if(!card.isConnected){resize.disconnect();return}
+ const n=Math.max(1,Math.floor(list.clientHeight/(innerWidth<=760?39:55)))
+ if(n!==size){page=Math.floor(page*(size||1)/n);size=n;render()}
+ })
+ resize.observe(list);load()
+}
+function profile(user,name){
+ dialog.close()
+ $('nav').innerHTML='<i></i><b>'+esc(name||short(user))+'</b><small>'+short(user)+'</small><a target="_blank" rel="noopener" href="https://polymarket.com/profile/'+user+'">Polymarket</a>'
+ $('nav small').title=user
+ $('main').replaceChildren()
+ dashboard(user)
+ ;[0,1,2].forEach(i=>grid(user,i))
+}
+async function lookup(term='',initial=false){
+ const id=++version
+ if(address(term))return profile(term)
+ if(!initial)popup(term?'Search':'Top traders','Loading…')
+ try{
+ const data=term?(await get('public-search',{q:term,search_profiles:true,limit_per_type:20},true)).profiles:(await get('leaderboard',{time_period:'MONTH',limit:10})).data
+ if(id!==version)return
+ const users=(data||[]).map(x=>[x.proxyWallet||x.user_id,x.user_name||x.name||x.pseudonym,x.pnl]).filter(x=>address(x[0]))
+ if(!users.length)return popup('No results','Try a username or full profile wallet address.')
+ if(initial||users.length===1)return profile(...users[0])
+ function results(i){
+ popup(term?'Matching profiles':'Top traders · Past month')
+ const n=Math.min(6,Math.max(1,Math.floor((innerHeight-160)/55)))
+ users.slice(i,i+n).forEach(([u,name,gain])=>{
+ const b=button(detail,'',()=>profile(u,name));b.className='item'
+ b.innerHTML='<span>'+esc(name||short(u))+'</span><span>'+(term?short(u):pnl(gain))+'</span>'
+ })
+ if(i)button(detail,'Previous',()=>results(i-n))
+ if(i+n<users.length)button(detail,'Next',()=>results(i+n))
+ }
+ results(0)
+ }catch(e){if(id===version)popup('Lookup unavailable',e.message)}
+}
+$('form').onsubmit=e=>{e.preventDefault();lookup(q.value.trim().replace(/^@/,''));q.blur()}
+$('#top').onclick=()=>lookup()
+window.onresize=()=>document.querySelectorAll('summary span').forEach(c=>c.fit?.())
+lookup('',true)
 </script></html>
