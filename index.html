@@ -99,21 +99,15 @@ function dashboard(user){
  cells.Trades(s?.trades?.toLocaleString()??'—',s?.join_date?'Joined '+new Date(s.join_date*1000).toLocaleDateString():'')
  cells['Biggest win'](money(s?.biggest_win))
  }).catch(()=>['All-time P&L','Volume','Trades','Biggest win'].forEach(k=>cells[k]('Unavailable')))
- async function scan(funds,cursor,totals={wins:0,losses:0,dep:0,out:0,count:0}){
+ async function scan(funds){let totals,cursor
  const labels=funds?['Deposits','Withdrawals','First deposit']:['Win rate']
  try{
  for(let page=0;page<10;page++){
- const r=await get(funds?'activity':'positions',{user,limit:500,...funds?{type:'DEPOSIT,WITHDRAWAL',sort_direction:'ASC',exclude_deposits_withdrawals:false}:{status:'CLOSED'},...cursor?{cursor}:{}})
- if(user!==current)return
- for(const x of r.data||[]){
- if(funds){
- if(x.type==='DEPOSIT'){totals.first??=x;totals.dep+=x.usdc_size}
- else if(x.type==='WITHDRAWAL')totals.out+=x.usdc_size
- }else if(x.realized_pnl>0)totals.wins++
- else if(x.realized_pnl<0)totals.losses++
- totals.count++
- }
- cursor=r.pagination?.has_more&&r.pagination.next_cursor
+ const index=Number(funds)
+ const r=await get(...core('request',{user,index,scan:true}))
+ if(user!==current||!canvas.isConnected)return
+ totals=core('scan',{index,data:r})
+ cursor=totals.cursor
  const prefix=cursor?'Partial · ':''
  if(funds){
  const f=totals.first
@@ -122,13 +116,13 @@ function dashboard(user){
  cells.Withdrawals(money(totals.out),prefix+'Recorded outflows')
  }else{
  const {wins,losses}=totals
- cells['Win rate'](cursor?'Scanning…':wins+losses?(wins*100/(wins+losses)).toFixed(1)+'%':'—',cursor?totals.count+' checked':wins+' wins · '+losses+' losses')
+ cells['Win rate'](cursor?'Scanning…':totals.rate,cursor?totals.count+' checked':wins+' wins · '+losses+' losses')
  }
  if(!cursor)return
  }
  if(!funds)cells['Win rate']('Incomplete',totals.count+' checked');const c=$('summary').children[funds?4:1]
  c.fit=null;c.children[1].dataset.full='';c.children[1].textContent='Continue →'
- c.onclick=()=>{c.onclick=()=>popup(c.firstChild.innerText,(c.children[1].dataset.full||c.children[1].innerText)+' '+c.lastChild.innerText);c.children[1].textContent='Scanning…';scan(funds,cursor,totals)}
+ c.onclick=()=>{c.onclick=()=>popup(c.firstChild.innerText,(c.children[1].dataset.full||c.children[1].innerText)+' '+c.lastChild.innerText);c.children[1].textContent='Scanning…';scan(funds)}
  }catch{labels.forEach(k=>cells[k]('Unavailable'))}
  }
  scan(true);scan(false)
@@ -136,14 +130,12 @@ function dashboard(user){
  out.textContent='Loading history…'
  get('user-pnl',{user,interval:'all',fidelity:'1d'}).then(({data})=>{
  if(!canvas.isConnected)return
- const all=(data?.points||[]).filter(p=>Number.isFinite(p.economic_pnl)).sort((a,b)=>a.timestamp-b.timestamp)
- if(!all.length){out.textContent='No P&L history available';canvas.hidden=true;return}
+ if(!core('history',{data:data?.points})){out.textContent='No P&L history available';canvas.hidden=true;return}
  const day=p=>new Date(p.timestamp*1000).toLocaleDateString()
  function plot(days,active){
  for(const b of document.querySelectorAll('#ranges button'))b.className=b===active?'on':''
- const pts=all.filter(p=>!days||p.timestamp>=all.at(-1).timestamp-(days-1)*86400)
- const vals=pts.map(p=>p.economic_pnl),lo=Math.min(...vals),hi=Math.max(...vals)
- const color=vals.at(-1)>=vals[0]?'#74e8b2':'#ff8597'
+ const {pts,vals,lo,hi,up}=core('plot',{days})
+ const color=up?'#74e8b2':'#ff8597'
  const w=canvas.clientWidth,h=Math.max(50,canvas.clientHeight),c=canvas.getContext('2d')
  canvas.width=w*2;canvas.height=h*2;c.scale(2,2)
  const x=i=>6+(w-12)*(pts.length===1?.5:i/(pts.length-1))
@@ -182,45 +174,40 @@ function grid(user,index){
  card.innerHTML='<h3>'+['Open positions','Closed positions','Activity'][index]+'</h3><div class="list"></div><footer><span></span></footer>'
  $('main').append(card)
  const list=card.querySelector('.list'),foot=card.querySelector('footer'),info=foot.firstChild
- let filter=types,rows=[],cursor,page=0,serial=0,busy=false,size
- const back=button(foot,'‹',()=>{page--;render()})
- const next=button(foot,'›',()=>{page++;render()})
+ let filter=types,serial=0,busy=false,size
+ const back=button(foot,'‹',()=>render(-1))
+ const next=button(foot,'›',()=>render(1))
  back.ariaLabel='Previous page';next.ariaLabel='Next page'
  if(activity){
  const sel=document.createElement('select');sel.ariaLabel='Activity type'
  sel.add(new Option('All activity',types))
  for(const t of types.split(','))sel.add(new Option(t.replaceAll('_',' '),t))
  card.firstChild.append(sel)
- sel.onchange=()=>{filter=sel.value;rows=[];page=0;cursor=null;load()}
+ sel.onchange=()=>{filter=sel.value;core('filter',{index});load()}
  }
  async function load(){
  const id=++serial
  busy=true;back.disabled=next.disabled=true;info.textContent='Loading…';list.replaceChildren()
  try{
- const r=await get(activity?'activity':'positions',{user,limit:50,...activity?{type:filter,exclude_deposits_withdrawals:false}:{status:closed?'CLOSED':'OPEN'},...cursor?{cursor}:{}})
- if(id!==serial)return
- rows.push(...r.data||[]);cursor=r.pagination?.has_more&&r.pagination.next_cursor
+ const r=await get(...core('request',{index,user,filter}))
+ if(id!==serial||!card.isConnected)return
+ core('append',{index,data:r})
  busy=false;render()
  }catch{
- if(id!==serial)return
+ if(id!==serial||!card.isConnected)return
  info.textContent='Unavailable';button(list,'Retry',load)
  }
  }
- function render(){
- if(busy||!size)return
- const start=page*size
- if(start+size>rows.length&&cursor)return load()
- if(start>=rows.length&&page){page--;return render()}
- const part=rows.slice(start,start+size)
+ function render(delta=0){
+ if(busy||!size||!card.isConnected)return
+ const state=core('page',{index,size,delta})
+ if(state.load)return load()
+ const {part}=state
  list.replaceChildren()
- info.textContent=part.length?(start+1)+'–'+(start+part.length)+(cursor?'':' of '+rows.length):'No records'
- back.disabled=!page;next.disabled=!cursor&&start+size>=rows.length
+ info.textContent=state.label
+ back.disabled=!state.back;next.disabled=!state.next
  for(const x of part){
- const title=x.title||x.type||'Position',action=[x.type,x.side].filter(Boolean).join(' ')
- const amount=money(x.type==='TIP'?x.size:x.usdc_size)
- const gain=closed?x.realized_pnl:x.total_pnl
- const shares=closed?x.total_size:x.current_size
- const sub=activity?[action,x.outcome].filter(Boolean).join(' · '):[x.outcome,x.redeemable?'Redeemable':null,shares+' shares'].filter(Boolean).join(' · ')
+ const {title,sub,gain}=x,amount=money(x.amount)
  const note=activity?date(x.timestamp):closed?'Realized P&L':money(x.current_value)+' value'
  const b=button(list,'',()=>{
  popup(title,sub+'\n'+(activity?amount+' · '+date(x.timestamp)+(x.type==='TRADE'?'\n'+x.size+' shares at '+price(x.price):''):'Average entry '+price(x.avg_price)+'\n'+(closed?'Last update '+date(x.last_event_at):'Price '+price(x.current_price)+' · Value '+money(x.current_value))+'\n'+(closed?'Realized':'Total')+' P&L '+money(gain)))
@@ -235,7 +222,7 @@ function grid(user,index){
  const resize=new ResizeObserver(()=>{
  if(!card.isConnected){resize.disconnect();return}
  const n=Math.max(1,Math.floor(list.clientHeight/(innerWidth<=760?39:55)))
- if(n!==size){page=Math.floor(page*(size||1)/n);size=n;render()}
+ if(n!==size){size=n;render()}
  })
  resize.observe(list);load()
 }
@@ -244,17 +231,19 @@ function profile(user,name){
  $('nav').innerHTML='<i></i><b>'+esc(name||short(user))+'</b><small>'+short(user)+'</small><a target="_blank" rel="noopener" href="https://polymarket.com/profile/'+user+'">Polymarket</a>'
  $('nav small').title=user
  $('main').replaceChildren()
+ current=null;core('reset')
  dashboard(user)
  ;[0,1,2].forEach(i=>grid(user,i))
 }
 async function lookup(term='',initial=false){
+ if(!wasm)return popup("Starting PolyScope","Please wait for the analytics module to load.")
  const id=++version
  if(address(term))return profile(term)
  if(!initial)popup(term?'Search':'Top traders','Loading…')
  try{
  const data=term?(await get('public-search',{q:term,search_profiles:true,limit_per_type:20},true)).profiles:(await get('leaderboard',{time_period:'MONTH',limit:10})).data
  if(id!==version)return
- const users=(data||[]).map(x=>[x.proxyWallet||x.user_id,x.user_name||x.name||x.pseudonym,x.pnl]).filter(x=>address(x[0]))
+ const users=core('users',{data})
  if(!users.length)return popup('No results','Try a username or full profile wallet address.')
  if(initial||users.length===1)return profile(...users[0])
  function results(i){
@@ -273,5 +262,20 @@ async function lookup(term='',initial=false){
 $('form').onsubmit=e=>{e.preventDefault();lookup(q.value.trim().replace(/^@/,''));q.blur()}
 $('#top').onclick=()=>lookup()
 window.onresize=()=>document.querySelectorAll('summary span').forEach(c=>c.fit?.())
-lookup('',true)
+const encoder=new TextEncoder(),decoder=new TextDecoder()
+let wasm
+function core(op,args={}){
+ const bytes=encoder.encode(JSON.stringify({op,...args}))
+ const input=wasm.reserve(bytes.length)
+ new Uint8Array(wasm.memory.buffer,input,bytes.length).set(bytes)
+ const output=wasm.execute()
+ return JSON.parse(decoder.decode(new Uint8Array(wasm.memory.buffer,output,wasm.length())))
+}
+async function start(){
+ const response=await fetch('./polyscope.wasm')
+ if(!response.ok)throw Error('Module unavailable')
+ wasm=(await WebAssembly.instantiate(await response.arrayBuffer())).instance.exports
+ await lookup('',true)
+}
+start().catch(()=>popup('Could not start PolyScope','Reload the site in a browser with WebAssembly support.'))
 </script></html>
