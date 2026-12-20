@@ -95,7 +95,9 @@ const address=s=>/^0x[a-f0-9]{40}$/i.test(s), short=s=>s.slice(0,6)+'…'+s.slic
 const money=n=>n==null?'—':Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'})
 const pnl=n=>'<strong class="'+(n<0?'loss':'')+'">'+(n>0?'+':'')+money(n)+'</strong>'
 const price=n=>n==null?'—':+(n*100).toFixed(2)+'¢'
-const date=n=>n?new Date(n*1000).toLocaleString():'—'
+const calendar=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric'})
+const dayText=n=>n==null?'—':calendar.format(n*1000).replace(', ', ',')
+const date=n=>n==null?'—':dayText(n)+' · '+new Date(n*1000).toLocaleTimeString()
 function esc(s){const el=document.createElement('span');el.textContent=s??'';return el.innerHTML}
 let version=0
 async function get(path,params,gamma=false){
@@ -132,7 +134,7 @@ function dashboard(user){
  const a=s?.all_time_pnl
  cells['All-time P&L'](pnl(a?.economic_pnl),'Economic P&L')
  cells.Volume(money(a?.volume_usdc),'USDC')
- cells.Trades(s?.trades?.toLocaleString()??'—',s?.join_date?'Joined '+new Date(s.join_date*1000).toLocaleDateString():'')
+ cells.Trades(s?.trades?.toLocaleString()??'—',s?.join_date?'Joined '+dayText(s.join_date):'')
  cells['Biggest win'](money(s?.biggest_win))
  }).catch(()=>['All-time P&L','Volume','Trades','Biggest win'].forEach(k=>cells[k]('Unavailable')))
  async function scan(){
@@ -163,7 +165,7 @@ function dashboard(user){
  get('user-pnl',{user,interval:'all',fidelity:'1d'}).then(({data})=>{
  if(!canvas.isConnected)return
  if(!core('history',{data:data?.points})){out.textContent='No P&L history available';canvas.hidden=true;return}
- const day=p=>new Date(p.timestamp*1000).toLocaleDateString()
+ const day=p=>dayText(p.timestamp)
  function plot(days,active){
  for(const b of document.querySelectorAll('#ranges button'))b.className=b===active?'on':''
  const {pts,vals,lo,hi,up}=core('plot',{days})
