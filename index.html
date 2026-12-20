@@ -6,7 +6,7 @@
 header,form,nav,h3,footer,.item,#ranges{display:flex;align-items:center;gap:9px}
 header{border-bottom:1px solid var(--line);font-weight:750;font-size:21px;letter-spacing:-.8px}
 button,input,select{font:500 13px system-ui;color:inherit;border:0;border-radius:7px;padding:6px 10px;background:#242b38}
-button,select,.item,summary span{cursor:pointer}button:hover,.item:hover,summary span:hover{background:#303949}button:disabled{opacity:.35;cursor:default}
+button,select,.item{cursor:pointer}button:hover,.item:hover{background:#303949}button:disabled{opacity:.35;cursor:default}
 form{margin-left:auto;background:#191e28;border:1px solid #303644;padding:4px;border-radius:10px;width:min(43%,520px)}
 input{background:none;flex:1}form button,.on{background:var(--accent);color:#091b17;font-weight:700}form button:hover,.on:hover{background:#bfffe1}
 a{color:var(--accent);text-decoration:none}nav b{font-size:20px;letter-spacing:-.6px}nav i{border-radius:50%;height:30px;aspect-ratio:1;background:linear-gradient(145deg,#95ffce,#6473ff 65%,#282336)}
@@ -45,9 +45,45 @@ h3,footer{height:29px;font-size:12px;border:0;gap:4px}footer{grid-column:2;grid-
 .list{grid-column:1/-1}.item{font-size:12px}.item small{margin:0}select{padding:3px;margin-right:5px}output{font-size:10px}}
 @media(max-height:550px){body{grid-template-rows:38px 23px 31% 1fr;--g:3px}header svg{height:30px}form{padding:0}summary small:last-child,#dates,.item small{display:none}figure,summary span{padding:2px 6px}h3,footer{height:26px;font-size:11px}main{grid-template-columns:repeat(3,1fr);grid-template-rows:100%}article{grid-template-columns:1fr;grid-template-rows:26px 1fr 24px;padding:0 5px}footer{grid-row:3;grid-column:1}#panel{grid-template-columns:1.4fr 1fr;grid-template-rows:100%}#ranges button{padding:2px}figure>b{font-size:10px}}
 @media(max-height:550px){h3,footer{min-height:0}article{grid-template-rows:27px minmax(0,1fr) 27px}}
+summary{grid-template-columns:repeat(3,1fr)}
+form{position:relative;border:0;border-radius:24px;padding-left:12px;transition:background .2s,box-shadow .2s}
+form:focus-within{background:#232c38;box-shadow:0 0 18px #62edbd18}
+form input{outline:none}form button{border-radius:20px;padding-inline:15px}
+#matches{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:5;border-radius:16px;background:#1c2330;box-shadow:0 12px 40px #0009;letter-spacing:0;font-size:13px;font-weight:500}
+#matches:not(:empty){padding:8px}
+#matches button{height:44px;padding:0 10px;background:transparent;color:inherit;border-radius:9px}
+#matches button:is(:hover,.picked){background:#354151}
+#matches span+span{flex-basis:auto;color:var(--accent)}
+#board{display:none}
+.home{grid-template-rows:8% minmax(0,1fr)}
+.home :is(nav,#panel,main,#top){display:none}
+.home #board{width:min(1120px,100%);margin:auto;height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;padding:2vh 0}
+#board h1{font-size:clamp(24px,3vw,42px);letter-spacing:-1.4px;margin:0 0 4px}
+#board hgroup{margin:0 0 2vh}
+#period{width:auto;float:right;margin-top:8px;padding:9px 14px}
+.rank{display:grid;grid-template-columns:7% 1fr 21% 23%;align-items:center;text-align:right;width:100%;padding:0 2%;gap:1%;background:#151922;border-bottom:1px solid var(--line);border-radius:0;font-size:clamp(13px,1.1vw,16px)}
+.rank span:first-child,.rank span:nth-child(2){text-align:left}
+.rank span:nth-child(2){display:flex;align-items:center;gap:12px}
+.rank i{display:grid;place-items:center;font-style:normal;border-radius:50%;width:34px;height:34px;flex:none}
+.rank strong{overflow:hidden;text-overflow:ellipsis}
+#ranks{min-height:0;display:grid;align-content:start}
+#ranks button:hover{background:#212c36}
+#board .head{height:36px;background:#1d2430;color:#a8b5c9;font-size:12px;border-radius:14px 14px 0 0}
+#board footer{background:#151922;border-radius:0 0 14px 14px;padding:0 2%}
+@media(max-width:760px){
+#matches{position:fixed;top:8dvh;left:2vw;right:2vw}
+.rank{grid-template-columns:9% 1fr 36%}
+.rank span:nth-child(3){display:none}
+.rank i{width:24px;height:24px}
+.rank span:nth-child(2){gap:5px}
+#period{padding:6px}
+}
+@media(max-height:550px){.home{grid-template-rows:40px 1fr}#matches{top:46px}#board hgroup{margin:0}#board hgroup small{display:none}}
 </style>
-<header><a href="#" onclick="event.preventDefault();lookup()" style="display:flex;align-items:center;gap:10px;font-weight:800"><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#082e37"/><circle cx="21" cy="20" r="12" stroke="#66edc2" fill="none" stroke-width="3"/><path d="M30 29l7 7M13 24l6-6 4 4 6-7" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/></svg>PolyScope</a><form><input placeholder="Username or 0x wallet" aria-label="Search Polymarket" required><button>Search</button></form><button id="top">Top traders</button></header>
-<nav><i></i><b>Loading trader…</b></nav>
+<body class="home"><header><a href="#" onclick="event.preventDefault();home()" style="display:flex;align-items:center;gap:10px;font-weight:800"><svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#082e37"/><circle cx="21" cy="20" r="12" stroke="#66edc2" fill="none" stroke-width="3"/><path d="M30 29l7 7M13 24l6-6 4 4 6-7" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/></svg>PolyScope</a><form><input placeholder="Username or 0x wallet" aria-label="Search Polymarket" required><button>Search</button><div id="matches" aria-live="polite"></div></form><button id="top">Top traders</button></header>
+<section id="board"><hgroup><select id="period" aria-label="Ranking period"><option value="DAY">Today</option><option value="WEEK">Week</option><option value="MONTH" selected>Month</option><option value="ALL">All time</option></select><h1>Top traders</h1><small>Polymarket · Ranked by profit in USD</small></hgroup>
+<div class="rank head"><span>#</span><span>Trader</span><span>Volume</span><span>Profit & loss ↓</span></div>
+<div id="ranks">Loading rankings…</div><footer><span id="range"></span><button id="prev" aria-label="Previous rankings">‹</button><button id="next" aria-label="Next rankings">›</button></footer></section><nav></nav>
 <div id="panel"></div><main></main>
 <dialog><button onclick="this.parentNode.close()">Close</button><div id="detail"></div></dialog>
 <script>
@@ -73,13 +109,10 @@ function dashboard(user){
  const panel=$('#panel')
  panel.innerHTML='<summary></summary><figure><b>Profit & loss</b><span id="ranges"></span><output></output><canvas height="202" aria-label="Cumulative economic P&L in USD"></canvas><small id="dates"></small></figure>'
  const cells={}
- for(const label of ['All-time P&L','Win rate','First deposit','Volume','Deposits','Withdrawals','Biggest win','Trades']){
+ for(const label of ['All-time P&L','Win rate','First deposit','Volume','Biggest win','Trades']){
  const c=document.createElement('span')
  c.innerHTML='<small>'+label+'</small><b>…</b><small></small>'
  $('summary').append(c)
- c.tabIndex=0
- c.onclick=()=>popup(label,(c.children[1].dataset.full||c.children[1].innerText)+'\n'+c.lastChild.innerText+(label==='Win rate'?'\nClosed positions only. Break-even results excluded.':label==='First deposit'?'\nEarliest recorded deposit.':''))
- c.onkeydown=e=>{if(e.key==='Enter')c.click()}
  cells[label]=(value,note='')=>{c.children[1].innerHTML=value;c.lastChild.textContent=note
  const big=c.children[1]
  big.dataset.full=big.innerText
@@ -99,34 +132,30 @@ function dashboard(user){
  cells.Trades(s?.trades?.toLocaleString()??'—',s?.join_date?'Joined '+new Date(s.join_date*1000).toLocaleDateString():'')
  cells['Biggest win'](money(s?.biggest_win))
  }).catch(()=>['All-time P&L','Volume','Trades','Biggest win'].forEach(k=>cells[k]('Unavailable')))
- async function scan(funds){let totals,cursor
- const labels=funds?['Deposits','Withdrawals','First deposit']:['Win rate']
+ async function scan(){
+ let failures=0
+ while(canvas.isConnected){
  try{
- for(let page=0;page<10;page++){
- const index=Number(funds)
- const r=await get(...core('request',{user,index,scan:true}))
- if(user!==current||!canvas.isConnected)return
- totals=core('scan',{index,data:r})
- cursor=totals.cursor
- const prefix=cursor?'Partial · ':''
- if(funds){
- const f=totals.first
- cells['First deposit'](money(f?.usdc_size),f?date(f.timestamp):'None recorded yet')
- cells.Deposits(money(totals.dep),prefix+'Recorded inflows')
- cells.Withdrawals(money(totals.out),prefix+'Recorded outflows')
- }else{
- const {wins,losses}=totals
- cells['Win rate'](cursor?'Scanning…':totals.rate,cursor?totals.count+' checked':wins+' wins · '+losses+' losses')
+ const args=core('request',{user,index:0,scan:true})
+ const r=await get(...args)
+ if(!canvas.isConnected)return
+ if(!Array.isArray(r.data)||!r.pagination||(r.pagination.has_more&&(!r.pagination.next_cursor||r.pagination.next_cursor===args[1].cursor)))throw Error('Incomplete page')
+ const t=core('scan',{index:0,data:r})
+ cells['Win rate'](t.rate,t.cursor?t.count.toLocaleString()+' checked':t.wins+' wins · '+t.losses+' losses')
+ if(!t.cursor)return
+ failures=0
+ }catch{
+ if(++failures>4){cells['Win rate']('Unavailable','Scan interrupted');return}
+ await new Promise(resolve=>setTimeout(resolve,1000*2**failures))
  }
- if(!cursor)return
  }
- if(!funds)cells['Win rate']('Incomplete',totals.count+' checked');const c=$('summary').children[funds?4:1]
- c.fit=null;c.children[1].dataset.full='';c.children[1].textContent='Continue →'
- c.onclick=()=>{c.onclick=()=>popup(c.firstChild.innerText,(c.children[1].dataset.full||c.children[1].innerText)+' '+c.lastChild.innerText);c.children[1].textContent='Scanning…';scan(funds)}
- }catch{labels.forEach(k=>cells[k]('Unavailable'))}
  }
- scan(true);scan(false)
+ get('activity',{user,type:'DEPOSIT',exclude_deposits_withdrawals:false,sort_direction:'ASC',limit:1}).then(r=>{
+ const f=r.data?.[0]
+ cells['First deposit'](money(f?.usdc_size),f?date(f.timestamp):'None recorded')
+ }).catch(()=>cells['First deposit']('Unavailable'))
  const canvas=$('canvas'),out=$('output'),dates=$('#dates')
+ scan()
  out.textContent='Loading history…'
  get('user-pnl',{user,interval:'all',fidelity:'1d'}).then(({data})=>{
  if(!canvas.isConnected)return
@@ -222,11 +251,14 @@ function grid(user,index){
  const resize=new ResizeObserver(()=>{
  if(!card.isConnected){resize.disconnect();return}
  const n=Math.max(1,Math.floor(list.clientHeight/(innerWidth<=760?39:55)))
+ list.style.gridAutoRows=(100/n)+"%"
  if(n!==size){size=n;render()}
  })
  resize.observe(list);load()
 }
 function profile(user,name){
+ dismiss();q.value='';q.blur();boardId++
+ document.body.classList.remove('home')
  dialog.close()
  $('nav').innerHTML='<i></i><b>'+esc(name||short(user))+'</b><small>'+short(user)+'</small><a target="_blank" rel="noopener" href="https://polymarket.com/profile/'+user+'">Polymarket</a>'
  $('nav small').title=user
@@ -235,32 +267,84 @@ function profile(user,name){
  dashboard(user)
  ;[0,1,2].forEach(i=>grid(user,i))
 }
-async function lookup(term='',initial=false){
- if(!wasm)return popup("Starting PolyScope","Please wait for the analytics module to load.")
- const id=++version
- if(address(term))return profile(term)
- if(!initial)popup(term?'Search':'Top traders','Loading…')
- try{
- const data=term?(await get('public-search',{q:term,search_profiles:true,limit_per_type:20},true)).profiles:(await get('leaderboard',{time_period:'MONTH',limit:10})).data
- if(id!==version)return
- const users=core('users',{data})
- if(!users.length)return popup('No results','Try a username or full profile wallet address.')
- if(initial||users.length===1)return profile(...users[0])
- function results(i){
- popup(term?'Matching profiles':'Top traders · Past month')
- const n=Math.min(6,Math.max(1,Math.floor((innerHeight-160)/55)))
- users.slice(i,i+n).forEach(([u,name,gain])=>{
- const b=button(detail,'',()=>profile(u,name));b.className='item'
- b.innerHTML='<span>'+esc(name||short(u))+'</span><span>'+(term?short(u):pnl(gain))+'</span>'
- })
- if(i)button(detail,'Previous',()=>results(i-n))
- if(i+n<users.length)button(detail,'Next',()=>results(i+n))
- }
- results(0)
- }catch(e){if(id===version)popup('Lookup unavailable',e.message)}
+const matches=$('#matches'),period=$('#period'),ranks=$('#ranks')
+let timer,selected=-1,boardId=0,leaders=[],offset=0
+function dismiss(){
+ clearTimeout(timer);version++;selected=-1;matches.replaceChildren()
 }
-$('form').onsubmit=e=>{e.preventDefault();lookup(q.value.trim().replace(/^@/,''));q.blur()}
-$('#top').onclick=()=>lookup()
+async function suggest(submit=false){
+ dismiss()
+ const term=q.value.trim().replace(/^@/,'')
+ if(!term||!wasm)return
+ const id=version
+ try{
+ let users
+ if(address(term))users=[[term,'Open wallet']]
+ else {
+ const r=await get('public-search',{q:term,search_profiles:true,limit_per_type:20},true)
+ if(id!==version)return
+ users=core('users',{data:r.profiles})
+ users.sort((a,b)=>Number(b[1]?.toLowerCase()===term.toLowerCase())-Number(a[1]?.toLowerCase()===term.toLowerCase()))
+ }
+ if(!users.length){matches.textContent='No matching traders';return}
+ if(submit&&(users.length===1||users[0][1]?.toLowerCase()===term.toLowerCase()))return profile(users[0][0],address(term)?null:users[0][1])
+ for(const [u,name] of users.slice(0,Math.min(7,Math.max(1,Math.floor((innerHeight-100)/44))))){
+ const b=button(matches,'',()=>profile(u,address(term)?null:name))
+ b.type='button';b.className='item'
+ b.innerHTML='<span>'+esc(name||short(u))+'</span><span>'+short(u)+'</span>'
+ }
+ }catch(e){if(id===version)matches.textContent=e.message}
+}
+q.autocomplete='off'
+q.oninput=()=>{dismiss();timer=setTimeout(()=>suggest(),220)}
+q.onkeydown=e=>{
+ if(e.key==='Escape')return dismiss()
+ const items=matches.querySelectorAll('button')
+ if(!items.length)return
+ if(e.key==='Enter'&&selected>=0){e.preventDefault();return items[selected].click()}
+ if(!['ArrowDown','ArrowUp'].includes(e.key))return
+ e.preventDefault()
+ selected=selected<0?(e.key==='ArrowDown'?0:items.length-1):(selected+(e.key==='ArrowDown'?1:-1)+items.length)%items.length
+ items.forEach((b,i)=>b.classList.toggle('picked',i===selected))
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('form'))dismiss()})
+$('form').onsubmit=e=>{e.preventDefault();suggest(true)}
+function drawBoard(){
+ if(!leaders.length||!ranks.clientHeight)return
+ const count=Math.max(1,Math.floor(ranks.clientHeight/(innerWidth<760?52:61)))
+ offset=Math.floor(offset/count)*count
+ ranks.style.gridAutoRows=(100/count)+'%'
+ ranks.replaceChildren()
+ for(const x of leaders.slice(offset,offset+count)){
+ const name=x.user_name||short(x.user_id)
+ const b=button(ranks,'',()=>profile(x.user_id,name))
+ b.className='rank'
+ const tint=['#ffd57b','#bdd6f6','#f1ad89'][x.rank-1]||'#98a7bd'
+ b.innerHTML='<span style="color:'+tint+'">'+esc(x.rank)+'</span><span><i style="background:hsl('+parseInt(x.user_id.slice(2,6),16)%360+' 36% 28%)">'+esc(name[0].toUpperCase())+'</i><b>'+esc(name)+'</b></span><span>'+money(x.volume)+'</span>'+pnl(x.pnl)
+ }
+ $('#range').textContent=(offset+1)+'–'+Math.min(leaders.length,offset+count)+' of '+leaders.length
+ $('#prev').disabled=!offset;$('#next').disabled=offset+count>=leaders.length
+ $('#prev').onclick=()=>{offset-=count;drawBoard()}
+ $('#next').onclick=()=>{offset+=count;drawBoard()}
+}
+new ResizeObserver(drawBoard).observe(ranks)
+async function home(){
+ const id=++boardId
+ dismiss();q.value='';current=null
+ document.body.classList.add('home')
+ $('main').replaceChildren();$('#panel').replaceChildren()
+ leaders=[];offset=0;ranks.textContent='Loading rankings…'
+ $('#prev').disabled=$('#next').disabled=true;$('#range').textContent=''
+ try{
+ const r=await get('leaderboard',{time_period:period.value,limit:50})
+ if(id!==boardId)return
+ leaders=(r.data||[]).filter(x=>address(x.user_id))
+ if(!leaders.length)ranks.textContent='No rankings available'
+ else drawBoard()
+ }catch(e){if(id===boardId){ranks.textContent=e.message;button(ranks,'Retry',home)}}
+}
+period.onchange=home
+$('#top').onclick=home
 window.onresize=()=>document.querySelectorAll('summary span').forEach(c=>c.fit?.())
 const encoder=new TextEncoder(),decoder=new TextDecoder()
 let wasm
@@ -275,7 +359,7 @@ async function start(){
  const response=await fetch('./polyscope.wasm')
  if(!response.ok)throw Error('Module unavailable')
  wasm=(await WebAssembly.instantiate(await response.arrayBuffer())).instance.exports
- await lookup('',true)
+ await home()
 }
 start().catch(()=>popup('Could not start PolyScope','Reload the site in a browser with WebAssembly support.'))
 </script></html>

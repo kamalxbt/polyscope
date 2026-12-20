@@ -16,4 +16,4 @@ With stable Rust installed, run from the project root:
 
 Open http://localhost:3000 and commit the rebuilt module with the source. GitHub Pages serves the committed binary directly.
 
-Win rate counts positive closed positions over positive plus negative closed positions. Break-even records are excluded. A scan pauses after ten API pages. Select Continue to resume. Funding totals marked with an asterisk are partial. First deposit means the earliest recorded deposit in the returned history.
+Win rate counts positive closed positions over positive plus negative closed positions. Break-even records are excluded. Scans automatically follow every page and withhold the percentage until complete. First deposit means the earliest recorded deposit in the returned history.
